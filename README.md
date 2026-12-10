@@ -1,368 +1,395 @@
-# JRR financial statement renamer
+# JRR Financial Statement Renamer
 
-A friendly tool to automatically rename your bank statements, credit card statements, and brokerage documents with consistent, organized filenames.
+**Automatically rename bank, credit card and brokerage statements to clean, consistent file names.**
 
----
+Turn `document.pdf` or `20251021-Bank statement.pdf` into `CapitalOne360 Savings 1234 - 2025-10.pdf`: drag a file in, confirm, done.
 
-## What does this program do?
+<img width="1002" height="755" alt="KillerShot 1ed0b5d29e45423b9d7376eb7b24bc62" src="https://github.com/user-attachments/assets/e2c515b7-7878-46fb-aa28-afb98f91f0cb" />
 
-Ever download bank statements with confusing names like “document.pdf” or “20251021-Bank statement.pdf”? This program automatically renames them to organized formats like “CapitalOne 2025-10 Bank.pdf” or “ETrade 2025-10 Statement.pdf”.
+## Contents
 
-You create simple rules that tell the program how to recognize and rename your files. Once set up, renaming is just a few clicks away!
+- [What it does](#what-it-does)
+- [Requirements](#requirements)
+- [Getting started](#getting-started)
+- [Renaming files](#renaming-files)
+- [Rules](#rules)
+- [Placeholders, patterns and templates](#placeholders-patterns-and-templates)
+- [Choosing a rule and a date](#choosing-a-rule-and-a-date)
+- [How the date is found](#how-the-date-is-found)
+- [Safety](#safety)
+- [Color themes](#color-themes)
+- [Configuration file](#configuration-file)
+- [Log files](#log-files)
+- [Troubleshooting](#troubleshooting)
+- [Shortcuts](#shortcuts)
+- [Uninstalling](#uninstalling)
+- [Support](#support)
+- [License](#license)
+- [Version history](#version-history)
 
----
+## What it does
+
+Banks love names like `document.pdf`, `eStmt_20251031.pdf` or `STMTCMB100_20251031_7890_SMITH_X1.pdf`. You teach the program once per account with a simple **rule**:
+
+| Part | Example |
+|------|---------|
+| Search Pattern (what arrives) | `YYYYMMDD-Bank statement.pdf` |
+| Rename Template (what you want) | `CapitalOne360 Savings 1234 - YYYY-MM.pdf` |
+| Description (friendly name) | `CapitalOne360 Savings acct 1234` |
+
+After that, renaming is one drag-and-drop away.  
+
+
+## Your statements BEFORE (Unorganized, Confusing names, missing or incomplete Account Names/Numbers/Dates)
+<img width="624" height="269" alt="before" src="https://github.com/user-attachments/assets/02974352-e71a-4be0-be56-b498077e36b7" />
+
+
+## Your statements AFTER (Accurate Account Names/Numbers/Dates)
+<img width="746" height="272" alt="after" src="https://github.com/user-attachments/assets/97184642-101f-45b0-9c1f-62bde5e9ebf9" />  
+
+#
+
+Everything happens on your own computer. Nothing is uploaded. Nothing is renamed until you confirm it, and an existing file is never overwritten.
+
+## Requirements
+
+- Windows 10 or 11 (64-bit)
+- No installer: put the program in a folder and run it
+- The folder must be writable (settings, rules and logs are saved next to the program), so avoid `C:\Program Files`
+- Uses the *Cascadia Mono* font (included with Windows 11); Windows substitutes another font if it is missing
 
 ## Getting started
 
-### First run
-- **Config file:** On first start, a default configuration file named “JRR_Financial_Statement_Renamer.ini” is created with example rules.
+1. Download the latest version from the **Releases** page (`[https://github.com/MrPapaya-JRR/JRR_Financial_Statement_Renamer/releases]`).
+  
+2. Put the `.exe` in its own folder and run it. **Do not rename the program file** (the settings file is named after it, see [Configuration file](#configuration-file)).
+3. On first run the program creates its `.ini` file with **19 sample rules** for made-up accounts. Open the **Rules** tab and replace them with your own.
+4. Drag a statement into the window.
 
-### The main window
-- **Tabs:**
-  - **Single file:** Process one file at a time
-  - **Folder:** Process all files in a folder at once
-  - **Rules:** View and edit your renaming rules
-  - **Watch folder:** Automatically process new files as they arrive
-  - **Settings:** Choose your preferred color theme
-  - **Help:** Built-in instructions
-  - **About:** Program information
+The window has a **File** menu (Reload Configuration `F5`, Open Configuration File in Notepad, Exit), a **Color Theme** menu (`F6` = next theme), five tabs and an Activity Log at the bottom.
 
-### Activity log
-- **Location:** Bottom of the window
-- **Color-coding:**
-  - **Green:** Success
-  - **Red:** Error
-  - **Orange:** Warning
-  - **Cyan/Blue:** Information
+The **Activity Log** shows timestamped messages: green = success, red = error, orange = warning, gray = details, heading color = what is being processed. It keeps the last 2000 messages and is cleared with the **Clear Log** button (the permanent record is the [rename log file](#log-files)).
 
----
+## Renaming files
 
-## How to rename files
+### Single / Multiple Files tab
 
-### Method 1: Single file tab
-1. **Open:** Click the “Single File” tab  
-2. **Select file:** Click “Browse…” or drag-and-drop your file into the window  
-3. **Process:** Click “Process File”  
-4. **Preview:** The program shows the new name  
-5. **Confirm:** Click “Yes” to rename
+**Drag and drop:** drag one or more files anywhere into the window. Processing starts immediately. For each file the program shows the old and new name and asks you to confirm.
 
-- **If multiple rules match:** You’ll be asked which rule to use and to specify the date (often “LAST MONTH” for monthly statements).
+<!-- 📸 SCREENSHOT 3: The "Rename this file?" confirmation (Old name / New name) shown over the main window. Save as docs/images/03-confirm-rename.png -->
 
-### Method 2: Folder tab
-1. **Open:** Click the “Folder” tab  
-2. **Select folder:** Click “Browse…” or drag-and-drop a folder into the window  
-3. **Process:** Click “Process Folder”  
-4. **Confirm:** The program will ask you to confirm each rename
+<img width="998" height="734" alt="JRR_Financial_Statement_Renamer_renamethis" src="https://github.com/user-attachments/assets/e2f10b21-fc95-407d-a69c-ccade1d963d8" />
 
-- **Convenience:** Remembers your last used folder.
+**Buttons:** click **Browse...** (or paste a path), then **Process File**. **Force Rule Selection...** ignores automatic matching and lets you pick any rule by hand.
 
-### Method 3: Watch folder tab
-1. **Open:** Click the “Watch Folder” tab  
-2. **Choose location:** Enter or browse to the folder to monitor  
-3. **Auto mode:** Check “Auto-process files” to rename automatically  
-4. **Start:** Click “Start Watching”  
-5. **Stop:** Click “Stop Watching” when you’re done
+What happens to a file:
 
-- **Frequency:** Checks for new files every 2 seconds and either auto-renames or logs activity.
+| Situation | What you see |
+|-----------|--------------|
+| One rule matches, date is in the name | New name is built, you confirm |
+| One rule matches, no date in the name | A window asks for the date |
+| Several rules match | A window lists them with a preview of each new name |
+| No rule matches | A window lists all rules so you can pick one (or cancel) |
 
----
+### Folder tab
 
-## Creating and managing rules
+Browse to a folder (or drag one onto the window) and click **Process Folder**. Every file in the folder is examined (sub-folders are not), and you confirm each rename. A summary line is logged at the end. The last folder is remembered, and files that already have the right name are left alone, so running a folder again is safe.
 
-### Rule parts
-- **Pattern:** What to look for in the filename
-- **Template:** What the new filename should be
-- **Description:** A friendly name for the rule
+The check box **"Ask me to pick a rule for files that match no rule"** is ticked by default. Untick it if the folder contains non-statements, so they are skipped instead of opening a window each. (A folder dropped on the window always asks.)
 
-### Viewing rules
-- **Access:** Click the “Rules” tab to see description, pattern, and template for each rule.
+<!-- 📸 SCREENSHOT 4: Folder tab after "Process Folder" has finished, with the "Folder finished: N file(s) examined, N renamed" line visible in the Activity Log. Save as docs/images/04-folder-tab.png -->
+<img width="1002" height="755" alt="JRR_Financial_Statement_Renamer_folder" src="https://github.com/user-attachments/assets/6e9536af-da11-423c-99f6-f973a6729d0b" />
 
-### Adding a new rule
-1. **Open:** Click the “Rules” tab  
-2. **Add:** Click “Add Rule”  
-3. **Fill fields:**  
-   - **Pattern example:** YYYYMMDD-Bank statement.pdf  
-   - **Template example:** CapitalOne YYYY-MM Bank.pdf  
-   - **Description example:** Capital One Bank Statement  
-4. **Save:** Click “OK”
 
-- **Storage:** Rules are saved automatically to the configuration file.
+## Rules
 
-### Editing a rule
-1. **Select:** Click the “Rules” tab and choose a rule  
-2. **Edit:** Click “Edit Rule,” make changes, then click “OK”
+A rule says: *"when a file named like THIS arrives, rename it to look like THAT."*
 
-### Deleting a rule
-1. **Select:** Click the “Rules” tab and choose a rule  
-2. **Delete:** Click “Delete Rule” and confirm
+<!-- 📸 SCREENSHOT 5: Rules tab with a handful of your own (or sample) rules listed in the Description / Search Pattern / Rename Template columns, buttons visible at the bottom. Save as docs/images/05-rules-tab.png -->
+<img width="1286" height="861" alt="JRR_Financial_Statement_Renamer_rules" src="https://github.com/user-attachments/assets/db79c979-bfd4-4dbd-a928-19cab461a0d9" />
 
-### Reloading rules
-- **Manual changes:** If you edit the .ini file directly, click “Reload Config” to refresh.
 
----
+| Button | What it does |
+|--------|--------------|
+| Add Rule | Opens the guided Add Rule window |
+| Edit Rule | Edits the selected rule (double-click does the same) |
+| Clone Rule | Copies the rule, appends ` CLONE` to the description (`CLONE 2`, ... if needed) and opens it for editing |
+| Use External Editor | Opens the `.ini` file in Notepad |
+| Reload Config | Re-reads the `.ini` file after hand edits (`F5`) |
+| Delete Rule | Deletes the selected rule after confirmation (far right on purpose) |
 
-## Understanding patterns and templates
+Every change is saved immediately.
 
-### Special placeholders
-- **YYYY:** 4-digit year (like 2025)
-- **MM:** 2-digit month (01–12)
-- **DD:** 2-digit day (01–31)
-- **\*:** Wildcard (matches any text)
+### The Add / Edit Rule window
 
-### Pattern examples
-- **YYYYMMDD-Bank statement.pdf**
-  - **Matches:** 20251021-Bank statement.pdf
-  - **Matches:** 20250315-Bank statement.pdf
-- **document.pdf**
-  - **Matches:** Any file named exactly “document.pdf”
-- **\*-Visa statement.pdf**
-  - **Matches:** 20251021-Visa statement.pdf
-  - **Matches:** October-Visa statement.pdf
-  - **Matches:** anything-Visa statement.pdf
+Four numbered steps: **Description**, **Search Pattern**, **Rename Template**, and **Test your rule**: paste a real file name and instantly see whether it matches, which date was read, and the new name.
 
-### Template examples
-- **CapitalOne YYYY-MM Bank.pdf**
-  - **Creates:** CapitalOne 2025-10 Bank.pdf
-- **ETrade YYYY-MM Statement.pdf**
-  - **Creates:** ETrade 2025-10 Statement.pdf
-- **BOA YYYY-MM Visa-\*.pdf**
-  - **Creates:** BOA 2025-10 Visa-20251021.pdf  
-  - **Note:** The wildcard is replaced by whatever matched in the pattern.
+<!-- 📸 SCREENSHOT 6 (most important): Add/Edit Rule window filled in, with a real-looking sample file name in step 4 and the green "MATCH: yes ... New name:" result visible. Save as docs/images/06-add-rule.png -->
+<img width="1283" height="837" alt="JRR_Financial_Statement_Renamer_editrule" src="https://github.com/user-attachments/assets/88d0c965-7e7f-4a9e-afe3-f164a3f1925f" />
 
-### Complete rule examples
-- **Pattern:** YYYYMMDD-Bank statement.pdf  
-  **Template:** CapitalOne YYYY-MM Bank.pdf  
-  **Result:** 20251021-Bank statement.pdf → CapitalOne 2025-10 Bank.pdf
 
-- **Pattern:** document.pdf  
-  **Template:** Schwab YYYY-MM Brokerage.pdf  
-  **Result:** document.pdf → Schwab 2025-10 Brokerage.pdf  
-  **Note:** You’ll be asked to enter a date since “document.pdf” has none.
+- **Insert at cursor** buttons type a placeholder into the box you were last in.
+- **Start from an example** fills the boxes with one of seven ready-made examples.
+- **Full guide...** opens the complete explanation.
+- A live checker explains mistakes in plain English:
+  - **ERROR**: the rule cannot be saved (empty pattern/template, the `|` character, characters that cannot be in a Windows file name)
+  - **WARNING**: probably a mistake; you are asked whether to save anyway (no file extension, pattern matches every file, template with no date, lower-case placeholders, `MM`/`DD`/`YY` inside a capitalized word such as `ADDRESS`, file type change)
+  - **TIP**: just advice
+- An empty description defaults to the new file name. `Esc` cancels.
 
-- **Pattern:** statement\*.pdf  
-  **Template:** Fidelity YYYY-MM Statement.pdf  
-  **Result:** statement_oct.pdf → Fidelity 2025-10 Statement.pdf
+<!-- 📸 SCREENSHOT 7 (optional): Same window showing the red/orange checker text, e.g. a template without a date placeholder. Save as docs/images/07-rule-checker.png -->
+<img width="1348" height="885" alt="JRR_Financial_Statement_Renamer_badrule" src="https://github.com/user-attachments/assets/9a2a35c1-f191-4301-b03e-c38d9635c29a" />
 
----
 
-## Handling files with no date
+## Placeholders, patterns and templates
 
-Some institutions use generic filenames like “document.pdf” or “statement.pdf.” If no date is found in the filename, you’ll be prompted to provide one.
+Placeholders must be **CAPITAL LETTERS** and mean the same in patterns and templates.
 
-### Date options
-- **Quick select (recommended):**
-  - **LAST MONTH:** Common for statements
-  - **THIS MONTH:** Current month
-- **Manual select:**
-  - **Year:** Choose from a dropdown
-  - **Month:** Choose from a dropdown with full month names
+| Placeholder | Meaning | Example |
+|-------------|---------|---------|
+| `YYYY` | 4-digit year | 2025 |
+| `MM` | 2-digit month | 10 |
+| `DD` | 2-digit day | 31 |
+| `YY` | 2-digit year | 25 |
+| `YYYYMMDD` | year+month+day together | 20251031 |
+| `MMDDYYYY` | month+day+year together | 10312025 |
+| `MMDDYY` | month+day+2-digit year | 103125 |
+| `YYMMDD` | 2-digit year+month+day | 251031 |
+| `MONTHNAME` | month spelled out | April |
+| `*` | **pattern only**: any text | |
+| `######` | **pattern only**: any 6 digits | |
 
-- **Default:** LAST MONTH (since statements often arrive the month after the period).
+Rules of thumb:
 
----
+- A pattern must match the **whole** file name, extension included. Capital/small letters of the fixed text do not matter; spaces, dashes and punctuation must match exactly.
+- Do not write `MM`, `DD` or `YY` inside ordinary capitalized words (`ADDRESS`, `COMMON`).
+- Templates cannot contain `\ / : * ? " < > |`. The `|` character cannot be used anywhere in a rule.
 
-## Handling multiple matching rules
+**Pattern examples**
 
-When more than one rule matches a filename, a dialog lets you:
-1. **See:** All matching rules
-2. **Preview:** The new filename for each rule
-3. **Select:** Which rule to use
-4. **Specify:** The date
+| Pattern | Matches |
+|---------|---------|
+| `YYYYMMDD-Bank statement.pdf` | `20251021-Bank statement.pdf` |
+| `document*.pdf` | `document.pdf`, `document123.pdf` (no date: you are asked) |
+| `ClientStatements_1234_MMDDYY.pdf` | `ClientStatements_1234_103125.pdf` |
+| `STMTCMB100_YYYYMMDD_7890_SMITH_*.pdf` | `STMTCMB100_20251031_7890_SMITH_X1.pdf` |
+| `Statement-2233 - YYYY-MM-DD.pdf` | `Statement-2233 - 2025-10-31.pdf` |
+| `Statement-MONTHNAME-YYYY.pdf` | `Statement-April-2026.pdf` |
 
----
+**Template examples**
 
-## Configuration file
+| Template | Creates |
+|----------|---------|
+| `CapitalOne360 Bank stmt - YYYY-MM.pdf` | `CapitalOne360 Bank stmt - 2025-10.pdf` |
+| `ETrade Bob IRA 1123 - YYYY-MM.pdf` | `ETrade Bob IRA 1123 - 2025-10.pdf` |
+| `Marcus Bank CD - YYYY-MM-DD.pdf` | `Marcus Bank CD - 2025-10-31.pdf` |
 
-### Location and name
-- **File:** “JRR_Financial_Statement_Renamer.ini”
-- **Location:** Same folder as the program
+**Several accounts, same file name?** Many banks call everything `document.pdf`. Make one rule per account with the *same* pattern but different templates and descriptions. The program shows all matching rules and lets you choose.
 
-### Editing
-- **Direct editing:** Possible via Notepad
-- **Recommendation:** Use the built-in “Rules” tab for ease
+**Not only PDF:** the file picker defaults to PDF, but a rule can match any file type; just put the extension in the pattern and the template.
 
-### Format
-- **Line structure:** Pattern|Template|Description
+## Choosing a rule and a date
 
-- **Example:**
-  - YYYYMMDD-Bank statement.pdf|CapitalOne YYYY-MM Bank.pdf|Capital One Bank
+One window covers every situation where the program needs your input. Its title says why it opened: *More Than One Rule Matches*, *No Rule Matched - Choose One Manually*, *Date Needed* or *Force Rule Selection*.
 
-### Additional settings
-- **WATCHFOLDER:** Your watch folder location
-- **LASTFOLDER:** The last folder you processed
+<!-- 📸 SCREENSHOT 8: The "More Than One Rule Matches" window (e.g. several accounts using document.pdf) showing the quick date options, Year/Month/Day drop-downs and the Rule / New file name preview list. Save as docs/images/08-choose-rule.png -->
+<img width="902" height="595" alt="JRR_Financial_Statement_Renamer_rnZD8zyPYe" src="https://github.com/user-attachments/assets/f58d8704-b939-47bc-8d80-813ca91055a1" />
 
----
+- **Quick date selection**
+  - **LAST MONTH**: statements usually arrive the month after the statement period. Uses the 1st of last month and handles January correctly.
+  - **DATE IN FILE NAME**: the date found in the name. If none was found this option reads **THIS MONTH** and uses today's date.
+- The window **starts on DATE IN FILE NAME** when a date was found in the name, and on **LAST MONTH** when no date was found (the usual case for names like `document.pdf`).
+- **Or choose the date yourself** with the Year, Month and Day lists. The Day list only offers days that exist in the selected month (28, 29, 30 or 31, leap years included) and updates itself when you change the Year or Month.
+- The rule list previews the new file name for the selected date and updates as you change it.
+
+Select a rule and click **OK** (or double-click it). **Cancel** or `Esc` leaves the file unchanged. The window is resizable.
+
+## How the date is found
+
+If the pattern has date placeholders and no `*`, `MONTHNAME` or `######`, the date is read from exactly those positions. Otherwise the program searches the whole name, trying these formats in order:
+
+1. `YYYY-MM-DD` (separator may also be `_` or `.`)
+2. `MM-DD-YYYY` (month first; `_` and `.` also allowed)
+3. `MONTHNAME YYYY` (space, `-`, `_` or `.` between)
+4. `YYYYMMDD`
+5. `YYYY-MM` (month only)
+6. `YYYYMM` (month only)
+
+Details:
+
+- Impossible dates are ignored: month 1-12, year 1900-2100, and the day must exist in that month (`02-30-2026` and `04-31-2026` are not accepted; a bad day is left out like a missing day, while a good year and month are still used). Long digit strings such as account numbers are not mistaken for dates.
+- Two-digit years are read as `20YY`.
+- **US date order:** `03-04-2026` is read as March 4th. `DD-MM-YYYY` is not supported.
+- If the template has `DD` but the name has no day, the day is dropped together with its dash (no more `statement-2025-11-.pdf`).
+- If no date can be found, you are asked for one.
+
+## Safety
+
+- You confirm every rename (old and new name are shown).
+- An existing file is **never overwritten**; the rename is skipped and logged.
+- A file that already has the right name is left alone.
+- If a rename fails (usually the file is open in another program) the Activity Log says so.
+- Every attempt (success, cancelled, failed, skipped) is written to the rename log file.
 
 ## Color themes
 
-### Available themes
-1. **Light (default):** Classic Windows look with white background
-2. **Dark:** Modern dark mode with dark gray background
-3. **Solarized:** Warm, easy-on-the-eyes beige tones
-4. **High contrast:** Black background with white text
-5. **Blue:** Blue-tinted interface
+Four themes (Classic Blue, High Contrast, Warm Sand, Forest Green) in the **Color Theme** menu; `F6` cycles through them. The choice is remembered.
 
-### Changing themes
-1. **Open:** Click the “Settings” tab
-2. **Select:** Choose your theme from the dropdown
-3. **Apply:** Click “Apply Theme”
+<!-- 📸 SCREENSHOT 9: A side-by-side montage (2x2) of the same tab in all four themes. Save as docs/images/09-themes.png -->
+<img width="1560" height="1040" alt="montage_tight_20261209_192808" src="https://github.com/user-attachments/assets/912c30ec-68fa-4dfe-881e-df3b56bda448" />
 
-- **Persistence:** Your theme choice is saved for next time.
 
----
+## Configuration file
 
-## Window size and position
+Rules and settings live in an `.ini` file next to the program, named after the program file: `JRR_Financial_Statement_Renamer.exe` uses `JRR_Financial_Statement_Renamer.ini`. It is created on first run and starts with a comment header that explains the format.
 
-- **Persistence:** The program remembers your window size when you drag to resize.
-- **Storage:** Window size settings are saved in “WindowSize.ini.”
+> **Warning:** if you rename the program file (for example to add a version number), it will not find its old `.ini` and starts a new one with the sample rules. Rename the `.ini` to match.
 
----
+```ini
+; Settings
+LASTFOLDER="D:\Statements\"
+THEME=0
+WINDOWWIDTH=1000
+WINDOWHEIGHT=720
+
+; Rules: Search Pattern|Rename Template|Description
+YYYYMMDD-Bank statement.pdf|CapitalOne YYYY-MM Bank.pdf|Capital One Bank
+```
+
+| Setting | Meaning |
+|---------|---------|
+| `LASTFOLDER` | Last folder used in the Folder tab |
+| `THEME` | 0-3 (Classic Blue, High Contrast, Warm Sand, Forest Green) |
+| `WINDOWWIDTH`, `WINDOWHEIGHT` | Window size, saved on exit (not while maximized/minimized) |
+
+If you edit the file by hand:
+
+- Click **Reload Config** (`F5`) afterwards.
+- **Reload before** you add, edit, clone or delete a rule in the program; those actions rewrite the rules block from memory, so unreloaded hand edits to the rules would be lost.
+- Comments written *between* rules are removed when rules are saved. Keep your own comments above the first rule.
+- Back the file up before big changes.
+
+Versions before 1.45 also used `WindowSize.ini` and `ThemePreference.ini`. They are no longer used and can be deleted.
 
 ## Log files
 
-### Activity log (in-app)
-- **Purpose:** Real-time view of actions
-- **Features:** Color-coded, can be cleared
-- **Persistence:** Not saved between sessions
+| File | Purpose |
+|------|---------|
+| Activity Log (in the window) | Real-time, color-coded, not saved |
+| `JRR_Financial_Statement_Renamer_LOG.txt` | One line per rename attempt, e.g. `2026-04-02 14:31:07 \| SUCCESS \| document.pdf -> Chime Checking 2026-03.pdf`. Status: `SUCCESS`, `CANCELLED`, `FAILED`, `SKIPPED-EXISTS`. File names only. Delete it any time. |
+| `<program name>_error_log.txt` | Technical errors only by default; trimmed automatically at about 800 KB. Set the environment variable `JRR_logpath` to store it in another folder. |
 
-### Permanent log file
-- **File:** “JRR_Financial_Statement_Renamer_LOG.txt”
-- **Contents:** Timestamps, old filename, new filename, status
-- **Note:** The file grows over time; you can delete it if it gets too big.
-
----
-
-## Tips and best practices
-
-1. **Test first:** Try rules on one or two files using Single File tab  
-2. **Use descriptive names:** Clear labels like “Chase Credit Card,” “Vanguard 401k Statement”  
-3. **Start simple:** Begin with basic patterns; add wildcards only if needed  
-4. **Organize by institution:** One rule per institution or account type  
-5. **Backup important files:** Make a copy before batch processing  
-6. **Use the watch folder:** Auto-rename as soon as files download  
-7. **Consistent naming:** Use formats like “[Institution] YYYY-MM [Type].pdf” for clarity
-
----
-
-## Common patterns for popular institutions
-
-### Bank of America
-- **Pattern:** eStmt_\*.pdf  
-- **Template:** BOA YYYY-MM Statement.pdf
-
-### Chase
-- **Pattern:** \*_Statement.pdf  
-- **Template:** Chase YYYY-MM Statement.pdf
-
-### Discover
-- **Pattern:** Discover-Statement-\*.pdf  
-- **Template:** Discover YYYY-MM Statement.pdf
-
-### Capital One
-- **Pattern:** YYYYMMDD-\*.pdf  
-- **Template:** CapitalOne YYYY-MM Statement.pdf
-
-### Schwab / ETrade / Fidelity (generic downloads)
-- **Pattern:** document.pdf  
-- **Template:** [InstitutionName] YYYY-MM Statement.pdf
-
-- **Note:** Customize based on the actual filenames your institution uses.
-
----
+> **Privacy:** statement file names (and your rules) often contain account numbers or names. These files stay on your computer; keep that in mind before attaching them to a bug report.
 
 ## Troubleshooting
 
-- **Program won’t start or says already running:** Only one copy can run at a time; close the other window.  
-- **No rules match my files:** Ensure your pattern exactly matches the filename. Patterns are case-insensitive, but spelling and punctuation must match (except placeholders).  
-- **Program renamed my file incorrectly:** Check your template placeholders (use uppercase YYYY, MM, DD). Review the permanent log file to see what happened.  
-- **Watch folder isn’t detecting new files:** Click “Start Watching,” verify the folder path, and note the 2-second check interval.  
-- **Don’t like the colors:** Try a different theme in the Settings tab.  
-- **Window too small/too big:** Drag edges to resize; preference is saved.  
-- **Accidentally deleted a rule:** If the program is still open, manually edit the .ini file to restore. Otherwise, recreate the rule.
+| Problem | Solution |
+|---------|----------|
+| "Already running" | Only one copy can run. The program normally brings the running window to the front; otherwise look for a minimized window. |
+| No rule matches my file | Edit the rule, paste the real file name into the test box and read the explanation. Spaces, dashes and the extension must match exactly. |
+| Wrong date in the new name | See [How the date is found](#how-the-date-is-found). `03-04-2026` is read as March 4th (US order). |
+| A window opens for every file | Untick "Ask me to pick a rule for files that match no rule" on the Folder tab. |
+| "Failed to rename the file" | The file is probably open in another program. |
+| "...already exists" | A file with the new name is already there. Rename/move it or adjust the rule. |
+| Rules disappeared / samples came back | The `.ini` was not found (program file renamed or moved). Put the `.ini` next to the program with the matching name. |
+| Drag and drop does nothing | Windows blocks drag and drop into a program running "as administrator". Start it normally. |
+| SmartScreen / antivirus warning | The program is not digitally signed. Download only from the official GitHub page. |
 
----
+## Shortcuts
 
-## Keyboard shortcuts
-
-- **Tab:** Move between fields in dialogs  
-- **Enter:** Click OK/default button  
-- **Escape:** Cancel/close dialogs  
-- **Alt+F4:** Close the program
-
----
+| Key | Action |
+|-----|--------|
+| `F5` | Reload configuration |
+| `F6` | Next color theme |
+| `Esc` | Close the Add/Edit Rule and rule-selection windows without saving |
+| Double-click a rule (Rules tab) | Edit it |
+| Double-click a rule (selection window) | Choose it |
+| Drag files/folder onto the window | Process them |
 
 ## Uninstalling
 
-To remove the program:
-1. **Delete:** JRR_Financial_Statement_Renamer.exe  
-2. **Optional:** Delete configuration files if you don’t want to keep your rules:
-   - JRR_Financial_Statement_Renamer.ini
-   - WindowSize.ini
-   - ThemePreference.ini
-   - JRR_Financial_Statement_Renamer_LOG.txt
+Delete the program file, plus (if you do not want to keep your rules and history) `JRR_Financial_Statement_Renamer.ini`, `JRR_Financial_Statement_Renamer_LOG.txt`, `JRR_Financial_Statement_Renamer_error_log.txt`, and `WindowSize.ini` / `ThemePreference.ini` if they exist from an old version. No registry entries.
 
-- **Note:** No registry entries or hidden files are used.
+## Support
 
----
-
-## Support and feedback
-
-- **GitHub:** https://github.com/MrPapaya-JRR  
-- **Releases page:** Leave a message on the release page  
-- **Forum:** Contact the author on RadioDJ.ro forums (username: JackRabbit)  
-- **Tips:** https://ko-fi.com/mrpapaya
-
----
+- Open an [issue](https://github.com/MrPapaya-JRR) or leave a message on the release page
+- RadioDJ.ro forums: **JackRabbit**
+- If this saves you time, a tip is appreciated: <https://ko-fi.com/mrpapaya>
 
 ## License
 
-This program is released as FREEWARE. You may:
-- **Use:** For personal or commercial purposes  
-- **Share:** Distribute as-is  
-- **Modify:** For your own use (if you have the source code)
+Released as **freeware**. You may use it for personal or commercial purposes, share it as you like. You may not sell it or publicly distribute modified versions.
 
-You may NOT:
-- **Sell:** The program  
-- **Distribute:** Modified versions publicly
-
-© 2025 JackRabbit Radio Software
-
----
+&copy; 2025-2026 JackRabbit Radio Software
 
 ## Version history
 
-;; v1.00 - Basic GUI layout completed with lots of placeholder elements.
-;; v1.10 - All function made functional.
-;; v1.11 - Path Normalization (NormalizePath() function) Automatically adds trailing backslash If missing
-;;         Dynamic GUI Resizing (ResizeGUI() procedure)
-;;         Responds To #PB_Event_SizeWindow - when user drags window edges
-;;         Responds To tab changes - adjusts For each tab's layout
-;;         Improved Help & About text for those tabs
-;; v1.12 - Add routines to deal with generic filenames such as Document.pdf
-;; v1.13 - Added date Input Fields for mystery files, improved window resizing
-;; v1.14 - The 'Single File' tab now lets you drag a file into the window instead of using the file browser.
-;; v1.15 - Fixed MatchPattern() bug
-;; v1.16 - Replaced year/date entry on the 'multiple patterns match' window with ComboBoxes. Now remembers last used folder under FOLDER tab.
-;; v1.17 - Replaced NormailzePath() with EnsurePathSeparator() from the includes. Added Activity Log Auto-Scroll. Enhanced Month Selection Dialog.
-;; v1.18 - Window size now persists between sessions and is saved to .ini file
-;; v1.19 - Added proper color-coded logging that actually works.
-;; v1.20 - Why is adding color-coded logging so difficult?
-;; v1.21 - Added better Mutex routine. (If found, brings window to foreground, otherwise shows a requester)
-;; v1.22 - Integrated the color theme system code
-;; v1.23 - Add a tab for choosing the color theme
-;; v1.24 - Trying to improve detection logic for the watched folder tab.
-;;       - Different files With the same name (but different size, date, etc) were Not getting seen As new files.
-;; v1.25 - Updated detected date formats in the MatchPattern() procedure and ExtractDateFromPattern(). It should properly match...
-;;       - YYYYMMDD - 8 digits (e.g., 20251031)
-;;       - YYYY-MM-DD - separated format
-;;       - MMDDYY - 6 digits (e.g., 103125)
-;;       - YYMMDD - 6 digits (e.g., 251031)
-;;       - Individual YYYY, MM, DD placeholders
-;; v1.26 - In the 'Multiple Patterns Match' preview window, under the New Filename Preview column, the filenames are now shown with updated dates.
-;; v1.27 - Comments and formatting no longer get removed from the .ini
-;;       - A full explanatory header is added If the header is missing Or the file doesn't exist.
+<details open>
+<summary><strong>v1.46 (current): what's new</strong></summary>
 
----
+- **Date window starts on LAST MONTH** when no date can be found in the file name (statements normally arrive the month after the statement period). When a date is found it still starts on *DATE IN FILE NAME*.
+- **Only valid days are offered:** the Day list shows the days that exist in the chosen month (28/29/30/31, leap years included) and follows the Year and Month lists. An impossible day in a file name (such as `02-30-2026`) is ignored instead of being used.
+- **Sample rule typo fixed:** the first sample rule had a double space before the dash. Existing `.ini` files are not changed; if your first rule has the double space, remove it by hand.
 
-Thank you for using JRR Financial Statement Renamer!  
-May all your files be perfectly organized. :)
+<summary><strong>v1.47 (current): what's new</strong></summary>
+- **Add/Edit Rule window made clearer and safer:** A rule can no longer be saved while the test file name (step 4) does not match the Search Pattern.
+</details>
+
+<details>
+<summary><strong>v1.45: what's new</strong></summary>
+
+- **Color themes are back:** four themes in a *Color Theme* menu (`F6` = next), plus a rounded custom tab bar; Activity Log colors follow the theme.
+- **Completely new Add/Edit Rule window:** numbered steps, plain-English hints, one-click placeholder buttons, examples drop-down, live "test your rule" box and a live checker. The Rules list has separate columns.
+- **Date/pattern engine rewritten** around one placeholder scanner. Fixed: `YYYYMMDD` patterns never matched; more special characters are escaped; dates are validated; templates understand the same placeholders as patterns.
+- **One "choose a rule" dialog** instead of two. Fixed: LAST MONTH picked the wrong year in January; the multiple-match dialog ignored the day from the file name.
+- **Rename safety:** never overwrites an existing file; skips files that already have the right name.
+- **Folder:** "ask me when no rule matches" option; files are listed before renaming.
+- **One `.ini` for all settings** (last folder, theme, window size); window size saved on exit. `WindowSize.ini` is no longer used.
+- **Fixed:** crash when the `.ini` was missing on first start; Help/About tab numbering; descriptions containing `|`.
+- Help and About rewritten; logging defaults to errors only.
+
+</details>
+
+<details>
+<summary><strong>Full history (v1.00 - v1.44)</strong></summary>
+
+| Version | Change |
+|---------|--------|
+| v1.00 | Basic GUI layout with lots of placeholder elements |
+| v1.10 | All functions made functional |
+| v1.11 | Trailing backslash added automatically; dynamic GUI resizing; improved Help and About |
+| v1.12 | Routines for generic file names such as `Document.pdf` |
+| v1.13 | Date input fields for "mystery" files; improved window resizing |
+| v1.14 | Drag a file into the Single File tab |
+| v1.15 | Fixed a pattern matching bug |
+| v1.16 | Drop-down lists for year/date in the multiple-match window; Folder tab remembers last folder |
+| v1.17 | Uses shared include for path handling; Activity Log auto-scroll; enhanced month dialog |
+| v1.18 | Window size persists between sessions |
+| v1.19 | Color-coded logging that actually works |
+| v1.20 | More color-coded logging fixes |
+| v1.21 | Better single-instance check (brings running window to the front) |
+| v1.22 | Color theme system integrated |
+| v1.23 | Tab for choosing the color theme |
+| v1.24 | Better file detection (same name, different size/date no longer mistaken for the same file) |
+| v1.25 | More date formats: YYYYMMDD, YYYY-MM-DD, MMDDYY, YYMMDD, individual YYYY/MM/DD |
+| v1.26 | Multiple-match preview shows new names with updated dates |
+| v1.27 | `.ini` comments and formatting preserved; explanatory header added if missing |
+| v1.28 | Fixed: selection window forgot the highlighted item after a date change |
+| v1.29 | Clone Rule, Use External Editor; Delete Rule moved to the right for safety |
+| v1.30 | Fixed a year matching logic issue |
+| v1.31 | Removed selectable color themes (hard-coded colors for a while) |
+| v1.32 | Stripped out unused theme code |
+| v1.33 | Removed Settings tab; double-click to edit rules |
+| v1.34 | Names with no parseable date (e.g. `eStatement for 0001233433_1-9.pdf`) now trigger the date dialog |
+| v1.35 | When no rule matches, all rules are shown to choose from |
+| v1.36 | Fixed stray dash (`statement-2025-11-.pdf`) and a January year edge case |
+| v1.37 | Day (DD) selection in the multiple-match dialog |
+| v1.38 | Easier-to-understand rule editing window; errors written to a log file |
+| v1.39 | Tab renamed "Single / Multiple Files"; dropping files starts processing automatically |
+| v1.40 | `MONTHNAME` placeholder and spelled-out month detection |
+| v1.41 | No-match dialog pre-fills the date from the file name; Force Rule Selection button |
+| v1.42 | `MM-DD-YYYY` (also `_` and `.`) detection; US date order assumed |
+| v1.43 | Fixed month default in the selection dialogs |
+| v1.44 | Work on making rename rules easier to understand |
+
+</details>
